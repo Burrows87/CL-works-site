@@ -14,7 +14,10 @@
   <style>
     .paper-card.paper-card-real{width:245px;min-height:0;padding:0;overflow:hidden;background:#fff;border:1px solid #e3d0b6;border-radius:3px;box-shadow:0 24px 70px #4a33251e;line-height:0}
     .paper-card-real img{display:block;width:100%;height:auto;object-fit:contain}
-    @media(max-width:650px){.paper-card.paper-card-real{width:170px}}
+    .promo-photo-section{padding:clamp(42px,7vw,88px) 24px;background:#f1e7d9;text-align:center}
+    .promo-photo-section .promo-photo{display:block;width:min(100%,760px);height:auto;margin:0 auto;border:1px solid #dfcdb6;border-radius:5px;box-shadow:0 24px 65px #49311d24}
+    .promo-photo-section .promo-caption{margin:18px auto 0;color:#74583f;font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2.4vw,22px);font-style:italic}
+    @media(max-width:650px){.paper-card.paper-card-real{width:170px}.promo-photo-section{padding:38px 18px}.promo-photo-section .promo-photo{border-radius:3px}}
   </style>
 </head>
 <body>
@@ -51,6 +54,11 @@
         <span class="float-note note-a">PLAY YOUR DAY</span>
         <span class="float-note note-b">MUSIC ALL DAY</span>
       </div>
+    </section>
+
+    <section class="promo-photo-section" aria-label="Daily Songs ambientato">
+      <img class="promo-photo" src="../assets/daily-songs-promo.png" alt="Il calendario Daily Songs nella sua base di legno, accanto a un giradischi, in un ambiente caldo e accogliente">
+      <p class="promo-caption">La musica, ogni giorno, prende posto sulla tua scrivania.</p>
     </section>
 
     <section class="intro-band">
