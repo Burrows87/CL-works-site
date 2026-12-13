@@ -45,6 +45,19 @@
     .coming-note{text-align:center;font-size:10px;color:#8b7967;margin:13px 0 0;line-height:1.6}
     .back-link{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:800;color:#79502f;margin-top:25px}
     .back-link:hover{text-decoration:underline;text-underline-offset:4px}
+    .published-reviews{padding:0 0 58px}
+    .published-reviews-inner{max-width:980px;margin:0 auto}
+    .published-reviews-heading{text-align:center;margin:0 0 25px}
+    .published-reviews-heading .eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;color:#9a7049;margin:0 0 10px}
+    .published-reviews-heading h2{font:400 clamp(29px,4vw,42px)/1.15 Georgia,"Times New Roman",serif;color:#34251c;margin:0}
+    .published-reviews-heading p{font-size:12px;line-height:1.7;color:#75675b;margin:10px 0 0}
+    .published-reviews-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .published-review{padding:22px 24px;border:1px solid #e5d5c0;border-radius:18px;background:#fffaf2}
+    .published-review-stars{color:#b87535;letter-spacing:3px;font-size:17px;margin-bottom:10px}
+    .published-review-text{font-size:13px;line-height:1.8;color:#594634;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+    .published-review-date{font-size:10px;color:#9a8978;margin:13px 0 0}
+    .reviews-loading,.reviews-empty,.reviews-error{text-align:center;font-size:12px;color:#8b7967;padding:22px 15px}
+    @media(max-width:650px){.published-reviews{padding-bottom:38px}.published-reviews-grid{grid-template-columns:1fr}.published-review{padding:19px}} 
     .footer{margin-top:0}
     @media(max-width:800px){.reviews-main{grid-template-columns:1fr;gap:22px;padding-top:38px}.reviews-aside{position:relative;top:auto}.reviews-hero{padding:55px 18px 42px}}
     @media(max-width:650px){.reviews-main{padding-bottom:60px}.reviews-aside{padding:27px}.review-form-card{border-radius:20px}.stars{gap:5px}.star-button{font-size:32px}}
@@ -64,6 +77,19 @@
       <p class="eyebrow">LA MUSICA È ANCORA PIÙ BELLA CONDIVISA</p>
       <h1>Le vostre parole.<br><em>La nostra musica.</em></h1>
       <p>Il calendario accompagnerà il 2027. Intanto ci piacerebbe sapere cosa ne pensi dell'idea, del design e della sua realizzazione. La tua opinione ci aiuterà a far crescere questo progetto.</p>
+    </section>
+
+    <section class="published-reviews wrap" aria-labelledby="published-reviews-title">
+      <div class="published-reviews-inner">
+        <div class="published-reviews-heading">
+          <p class="eyebrow">LE VOSTRE ESPERIENZE</p>
+          <h2 id="published-reviews-title">Ecco cosa dicono di noi</h2>
+          <p>Le recensioni condivise dalla community di Daily Songs.</p>
+        </div>
+        <div id="published-reviews-list" class="published-reviews-grid" aria-live="polite">
+          <p class="reviews-loading">Caricamento delle recensioni…</p>
+        </div>
+      </div>
     </section>
 
     <section class="wrap reviews-main">
@@ -114,6 +140,53 @@
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
     const REVIEWS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwjobu0iruTpvDeqCgnV3V5rXnnPu-pRjbtkOd5AbJ_UK76MpbXNInitvffa1DVT_5qOA/exec';
+    const publishedReviewsList = document.getElementById('published-reviews-list');
+
+    function renderPublishedReviews(data) {
+      publishedReviewsList.replaceChildren();
+      const reviews = data && Array.isArray(data.reviews) ? data.reviews : [];
+      if (!reviews.length) {
+        publishedReviewsList.innerHTML = '<p class="reviews-empty">Non ci sono ancora recensioni pubblicate. La tua potrebbe essere la prima!</p>';
+        return;
+      }
+      reviews.forEach((review) => {
+        const card = document.createElement('article');
+        card.className = 'published-review';
+        const stars = document.createElement('div');
+        stars.className = 'published-review-stars';
+        stars.setAttribute('aria-label', 'Valutazione: ' + review.rating + ' su 5');
+        stars.textContent = Number(review.rating) === 0 ? '0 stelle' : '★'.repeat(Math.max(0, Math.min(5, Number(review.rating))));
+        const comment = document.createElement('p');
+        comment.className = 'published-review-text';
+        comment.textContent = review.review || '';
+        card.append(stars, comment);
+        if (review.date) {
+          const date = document.createElement('p');
+          date.className = 'published-review-date';
+          date.textContent = review.date;
+          card.append(date);
+        }
+        publishedReviewsList.append(card);
+      });
+    }
+
+    window.dailySongsReviewsLoaded = function(data) {
+      renderPublishedReviews(data);
+      const pendingScript = document.getElementById('daily-songs-reviews-feed');
+      if (pendingScript) pendingScript.remove();
+    };
+
+    (function loadPublishedReviews() {
+      const script = document.createElement('script');
+      script.id = 'daily-songs-reviews-feed';
+      script.src = REVIEWS_ENDPOINT + '?action=list&callback=window.dailySongsReviewsLoaded';
+      script.onerror = function() {
+        publishedReviewsList.innerHTML = '<p class="reviews-error">Non è stato possibile caricare le recensioni. Riprova più tardi.</p>';
+        script.remove();
+      };
+      document.head.appendChild(script);
+    })();
+
     const form = document.getElementById('review-form');
     const starButtons = [...document.querySelectorAll('.star-button')];
     const ratingHint = document.getElementById('rating-hint');
