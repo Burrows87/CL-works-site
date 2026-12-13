@@ -1,175 +1,103 @@
 /**
- * DAILY SONGS - RECENSIONI
+ * DAILY SONGS - RECENSIONI ANONIME
  * Backend indipendente dal gestionale ordini.
- *
- * INSTALLAZIONE:
- * 1. Crea un progetto Apps Script autonomo.
- * 2. Incolla questo file in Code.gs.
- * 3. Esegui setupReviews() una sola volta e autorizza Google.
- * 4. Copia l'URL del foglio creato e conserva l'ID nello script.
- * 5. Distribuisci come Web App: esegui come Me, accesso Chiunque.
- *
- * La funzione setupReviews() crea automaticamente il foglio e salva
- * il relativo ID nelle proprietà dello script.
+ * Dopo l'aggiornamento: esegui setupReviews() e pubblica una nuova versione Web App.
  */
-
 const REVIEWS_SHEET_NAME = 'Recensioni';
-const REVIEWS_HEADERS = [
-  'Data ricezione',
-  'Nome',
-  'Valutazione',
-  'Titolo',
-  'Recensione',
-  'Stato',
-  'Data approvazione'
-];
+const REVIEWS_HEADERS = ['Data ricezione', 'Valutazione', 'Commento', 'Stato', 'Data approvazione'];
 
-/**
- * Eseguire manualmente una sola volta dall'editor Apps Script.
- * Crea il foglio Google e memorizza l'ID nelle proprietà del progetto.
- */
 function setupReviews() {
-  const properties = PropertiesService.getScriptProperties();
-  let spreadsheetId = properties.getProperty('REVIEWS_SPREADSHEET_ID');
-  let spreadsheet;
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty('REVIEWS_SPREADSHEET_ID');
+  let ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Daily Songs - Recensioni');
+  if (!id) props.setProperty('REVIEWS_SPREADSHEET_ID', ss.getId());
+  let sheet = ss.getSheetByName(REVIEWS_SHEET_NAME);
+  if (!sheet) sheet = ss.getSheets()[0].setName(REVIEWS_SHEET_NAME);
 
-  if (spreadsheetId) {
-    spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  // Migra il vecchio schema (nome/titolo) mantenendo valutazione, commento e stato.
+  if (sheet.getLastRow() > 0) {
+    const headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0];
+    if (headers.indexOf('Nome') !== -1) {
+      const old = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 7).getValues() : [];
+      const rows = old.map(row => [row[0], row[2], [String(row[3] || '').trim(), String(row[4] || '').trim()].filter(Boolean).join(' — '), row[5] || 'In attesa', row[6] || '']);
+      sheet.clearContents();
+      sheet.getRange(1, 1, 1, REVIEWS_HEADERS.length).setValues([REVIEWS_HEADERS]);
+      if (rows.length) sheet.getRange(2, 1, rows.length, REVIEWS_HEADERS.length).setValues(rows);
+    } else {
+      sheet.getRange(1, 1, 1, REVIEWS_HEADERS.length).setValues([REVIEWS_HEADERS]);
+    }
   } else {
-    spreadsheet = SpreadsheetApp.create('Daily Songs - Recensioni');
-    properties.setProperty('REVIEWS_SPREADSHEET_ID', spreadsheet.getId());
-  }
-
-  let sheet = spreadsheet.getSheetByName(REVIEWS_SHEET_NAME);
-  if (!sheet) sheet = spreadsheet.getSheets()[0].setName(REVIEWS_SHEET_NAME);
-
-  if (sheet.getLastRow() === 0) {
     sheet.getRange(1, 1, 1, REVIEWS_HEADERS.length).setValues([REVIEWS_HEADERS]);
-    sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, REVIEWS_HEADERS.length)
-      .setFontWeight('bold')
-      .setBackground('#ead7bd')
-      .setFontColor('#34251c');
-    sheet.setColumnWidth(1, 155);
-    sheet.setColumnWidth(2, 150);
-    sheet.setColumnWidth(3, 100);
-    sheet.setColumnWidth(4, 240);
-    sheet.setColumnWidth(5, 460);
-    sheet.setColumnWidth(6, 145);
-    sheet.setColumnWidth(7, 165);
-    sheet.getRange('E:E').setWrap(true);
-    sheet.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm');
-    sheet.getRange('G:G').setNumberFormat('dd/MM/yyyy HH:mm');
-    const statusRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(['In attesa', 'Approvata', 'Rifiutata'], true)
-      .setAllowInvalid(false)
-      .build();
-    sheet.getRange('F2:F').setDataValidation(statusRule);
   }
 
-  Logger.log('Foglio recensioni: ' + spreadsheet.getUrl());
-  return spreadsheet.getUrl();
+  sheet.setFrozenRows(1);
+  sheet.getRange(1, 1, 1, 5).setFontWeight('bold').setBackground('#ead7bd').setFontColor('#34251c');
+  sheet.setColumnWidth(1, 155);
+  sheet.setColumnWidth(2, 100);
+  sheet.setColumnWidth(3, 500);
+  sheet.setColumnWidth(4, 145);
+  sheet.setColumnWidth(5, 165);
+  sheet.getRange('C:C').setWrap(true);
+  sheet.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm');
+  sheet.getRange('E:E').setNumberFormat('dd/MM/yyyy HH:mm');
+  const rule = SpreadsheetApp.newDataValidation().requireValueInList(['In attesa', 'Approvata', 'Rifiutata'], true).setAllowInvalid(false).build();
+  sheet.getRange('D2:D').setDataValidation(rule);
+  Logger.log('Foglio recensioni: ' + ss.getUrl());
+  return ss.getUrl();
 }
 
-/**
- * Endpoint pubblico: restituisce solo recensioni approvate.
- * Uso: /exec?action=list&callback=nomeCallback
- */
 function doGet(e) {
-  const action = e && e.parameter ? e.parameter.action : '';
-  if (action !== 'list') {
-    return jsonOutput_({ ok: true, service: 'Daily Songs Reviews' });
-  }
-
+  if (!e || !e.parameter || e.parameter.action !== 'list') return jsonOutput_({ok:true, service:'Daily Songs Reviews'});
   const callback = String(e.parameter.callback || '');
-  if (!/^[a-zA-Z_$][0-9a-zA-Z_$\.]{0,80}$/.test(callback)) {
-    return ContentService.createTextOutput('/* callback non valido */')
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-
-  const sheet = getReviewsSheet_();
-  const values = sheet.getDataRange().getValues();
+  if (!/^[a-zA-Z_$][0-9a-zA-Z_$\\.]{0,80}$/.test(callback)) return ContentService.createTextOutput('/* callback non valido */').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  const values = getReviewsSheet_().getDataRange().getValues();
   const reviews = [];
-
   for (let i = 1; i < values.length; i++) {
     const row = values[i];
-    if (String(row[5]).trim() !== 'Approvata') continue;
+    if (String(row[3]).trim() !== 'Approvata') continue;
     reviews.push({
-      name: String(row[1] || ''),
-      rating: Number(row[2]) || 0,
-      title: String(row[3] || ''),
-      review: String(row[4] || ''),
-      date: row[6] instanceof Date
-        ? Utilities.formatDate(row[6], Session.getScriptTimeZone(), 'dd/MM/yyyy')
-        : ''
+      rating: Number(row[1]),
+      review: String(row[2] || ''),
+      date: row[4] instanceof Date ? Utilities.formatDate(row[4], Session.getScriptTimeZone(), 'dd/MM/yyyy') : ''
     });
   }
-
   reviews.reverse();
-  const payload = JSON.stringify({ ok: true, reviews: reviews });
-  return ContentService.createTextOutput(callback + '(' + payload + ');')
-    .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput(callback + '(' + JSON.stringify({ok:true, reviews:reviews}) + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
 
-/**
- * Riceve le nuove recensioni e le salva con stato "In attesa".
- * Il campo website è un honeypot antispam.
- */
 function doPost(e) {
   try {
     const raw = e && e.postData ? e.postData.contents : '';
     const data = raw ? JSON.parse(raw) : (e && e.parameter ? e.parameter : {});
-
-    // Campo nascosto: se compilato, si tratta probabilmente di spam.
-    if (String(data.website || '').trim()) {
-      return jsonOutput_({ ok: true });
-    }
-
-    const name = cleanText_(data.name, 60);
+    if (String(data.website || '').trim()) return jsonOutput_({ok:true});
     const rating = Number(data.rating);
-    const title = cleanText_(data.title, 80);
     const review = cleanText_(data.review, 1200);
-    const consent = data.privacyConsent === true || String(data.privacyConsent) === 'true';
-
-    if (!name || !title || !review || !Number.isInteger(rating) ||
-        rating < 1 || rating > 5 || !consent) {
-      return jsonOutput_({ ok: false, error: 'Dati mancanti o non validi.' });
-    }
-
+    const consent = data.publicationConsent === true || String(data.publicationConsent) === 'true';
+    if (!Number.isInteger(rating) || rating < 0 || rating > 5 || !review || !consent) return jsonOutput_({ok:false, error:'Dati mancanti o non validi.'});
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
-      const sheet = getReviewsSheet_();
-      sheet.appendRow([new Date(), name, rating, title, review, 'In attesa', '']);
+      getReviewsSheet_().appendRow([new Date(), rating, review, 'In attesa', '']);
     } finally {
       lock.releaseLock();
     }
-
-    return jsonOutput_({ ok: true, message: 'Recensione ricevuta.' });
+    return jsonOutput_({ok:true, message:'Recensione ricevuta.'});
   } catch (error) {
     console.error(error);
-    return jsonOutput_({ ok: false, error: 'Impossibile salvare la recensione.' });
+    return jsonOutput_({ok:false, error:'Impossibile salvare la recensione.'});
   }
 }
 
 function getReviewsSheet_() {
   const id = PropertiesService.getScriptProperties().getProperty('REVIEWS_SPREADSHEET_ID');
   if (!id) throw new Error('Archivio non configurato: eseguire setupReviews().');
-  const spreadsheet = SpreadsheetApp.openById(id);
-  const sheet = spreadsheet.getSheetByName(REVIEWS_SHEET_NAME);
+  const sheet = SpreadsheetApp.openById(id).getSheetByName(REVIEWS_SHEET_NAME);
   if (!sheet) throw new Error('Foglio Recensioni non trovato.');
   return sheet;
 }
-
-function cleanText_(value, maxLength) {
-  return String(value == null ? '' : value)
-    .replace(/[\u0000-\u001F\u007F]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, maxLength);
+function cleanText_(value, max) {
+  return String(value == null ? '' : value).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
-
 function jsonOutput_(data) {
-  return ContentService.createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
 }
