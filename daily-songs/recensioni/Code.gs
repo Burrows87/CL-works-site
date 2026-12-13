@@ -76,16 +76,51 @@ function doPost(e) {
     if (!Number.isInteger(rating) || rating < 0 || rating > 5 || !review || !consent) return jsonOutput_({ok:false, error:'Dati mancanti o non validi.'});
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
+    let sheet;
+    let rowNumber;
     try {
-      getReviewsSheet_().appendRow([new Date(), rating, review, 'In attesa', '']);
+      sheet = getReviewsSheet_();
+      sheet.appendRow([new Date(), rating, review, 'In attesa', '']);
+      rowNumber = sheet.getLastRow();
     } finally {
       lock.releaseLock();
+    }
+    try {
+      notifyNewReview_(rating, review, rowNumber);
+    } catch (mailError) {
+      console.error('Recensione salvata, ma notifica email non inviata: ' + mailError);
     }
     return jsonOutput_({ok:true, message:'Recensione ricevuta.'});
   } catch (error) {
     console.error(error);
     return jsonOutput_({ok:false, error:'Impossibile salvare la recensione.'});
   }
+}
+
+function notifyNewReview_(rating, review, rowNumber) {
+  const sheet = getReviewsSheet_();
+  const spreadsheetUrl = sheet.getParent().getUrl();
+  const stars = rating === 0 ? '0 stelle' : rating + '/5 stelle';
+  const subject = 'Daily Songs - Nuova recensione da moderare';
+  const body = [
+    'È stata inviata una nuova recensione su Daily Songs.',
+    '',
+    'Valutazione: ' + stars,
+    'Commento:',
+    review,
+    '',
+    'Stato: In attesa',
+    'Riga nel foglio: ' + rowNumber,
+    '',
+    'Apri Google Sheets per approvare o rifiutare la recensione:',
+    spreadsheetUrl
+  ].join('\\n');
+  MailApp.sendEmail('dailysongs@clworks.it', subject, body);
+}
+
+// Eseguire manualmente una sola volta per autorizzare l'invio delle notifiche email.
+function authorizeReviewsEmail() {
+  MailApp.getRemainingDailyQuota();
 }
 
 function getReviewsSheet_() {
