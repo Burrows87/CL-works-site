@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf6ed">
-  <meta name="description" content="Raccontaci la tua esperienza con Daily Songs. Le recensioni vengono pubblicate dopo una verifica.">
+  <meta name="description" content="Lascia una valutazione e un commento su Daily Songs. Le recensioni vengono pubblicate dopo una verifica.">
   <meta property="og:title" content="Le vostre recensioni — Daily Songs">
   <meta property="og:description" content="Hai scoperto Daily Songs? Raccontaci cosa ne pensi.">
   <meta property="og:type" content="website">
@@ -40,7 +40,7 @@
     .star-button[aria-pressed="true"],.star-button.is-active{color:#b87535}
     .rating-hint{font-size:10px;color:#8b7967;margin-top:7px;min-height:16px}
     .moderation-note{padding:14px 16px;border:1px solid #e6d5bd;background:#f7eddf;border-radius:12px;color:#76583b;font-size:10px;line-height:1.7;margin:5px 0 20px}
-    .privacy-placeholder{font-size:10px;color:#8b7967;line-height:1.7;margin:0 0 20px}
+    .privacy-note{font-size:10px;color:#75675b;line-height:1.75;margin:0 0 14px}.consent-row{display:flex;align-items:flex-start;gap:10px;font-size:10px;line-height:1.65;color:#594634;margin:0 0 20px}.consent-row input{margin-top:2px;accent-color:#79502f;flex:0 0 auto}.form-status{font-size:11px;line-height:1.7;margin:14px 0 0;text-align:center}.form-status.error{color:#a33b2e}.form-status.success{color:#426b45}
     .submit-review{width:100%;border:0;opacity:.62;cursor:not-allowed}
     .coming-note{text-align:center;font-size:10px;color:#8b7967;margin:13px 0 0;line-height:1.6}
     .back-link{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:800;color:#79502f;margin-top:25px}
@@ -79,37 +79,30 @@
         <p class="form-intro">Hai scelto Daily Songs 2027? Raccontaci cosa ne pensi dell'idea e del prodotto, anche prima che inizi il nuovo anno.</p>
 
         <form id="review-form">
-          <div class="field">
-            <label for="review-name">Il tuo nome</label>
-            <input id="review-name" name="name" type="text" placeholder="Come ti chiami?" autocomplete="name" required>
-          </div>
-
           <fieldset class="rating-field" style="border:0;padding:0">
             <legend class="rating-label">La tua valutazione</legend>
-            <div class="stars" role="group" aria-label="Seleziona una valutazione da una a cinque stelle">
+            <div class="stars" role="group" aria-label="Seleziona una valutazione da zero a cinque stelle">
+              <button class="star-button zero-button" type="button" data-rating="0" aria-label="0 stelle" aria-pressed="false">0</button>
               <button class="star-button" type="button" data-rating="1" aria-label="1 stella" aria-pressed="false">★</button>
               <button class="star-button" type="button" data-rating="2" aria-label="2 stelle" aria-pressed="false">★</button>
               <button class="star-button" type="button" data-rating="3" aria-label="3 stelle" aria-pressed="false">★</button>
               <button class="star-button" type="button" data-rating="4" aria-label="4 stelle" aria-pressed="false">★</button>
               <button class="star-button" type="button" data-rating="5" aria-label="5 stelle" aria-pressed="false">★</button>
             </div>
-            <div class="rating-hint" id="rating-hint">Seleziona da 1 a 5 stelle</div>
+            <div class="rating-hint" id="rating-hint">Seleziona da 0 a 5 stelle</div>
           </fieldset>
 
           <div class="field">
-            <label for="review-title">Titolo della recensione</label>
-            <input id="review-title" name="title" type="text" placeholder="Riassumi la tua esperienza" maxlength="80" required>
-          </div>
-
-          <div class="field">
-            <label for="review-text">La tua recensione</label>
+            <label for="review-text">Il tuo commento</label>
             <textarea id="review-text" name="review" placeholder="Raccontaci cosa ne pensi dell'idea, del design e della realizzazione di Daily Songs..." maxlength="1200" required></textarea>
           </div>
 
-          <div class="moderation-note">Prima della pubblicazione, ogni recensione viene verificata. Inviandola, confermi che il testo è frutto della tua esperienza e che non contiene informazioni personali di altre persone.</div>
-          <p class="privacy-placeholder">Prima di attivare l'invio collegheremo qui l'informativa privacy e il consenso necessario al trattamento dei dati.</p>
-          <button class="button button-dark submit-review" type="button" disabled>Invio recensioni in attivazione <span aria-hidden="true">→</span></button>
-          <p class="coming-note">Il modulo è in preparazione. La raccolta delle recensioni sarà attivata a breve.</p>
+          <div class="moderation-note">Le recensioni vengono controllate prima della pubblicazione. Ti chiediamo di non inserire dati personali tuoi o di altre persone nel commento.</div>
+          <p class="privacy-note">Raccogliamo la valutazione e il commento per gestire le recensioni. Non chiediamo nome, email, telefono o indirizzo. La recensione sarà pubblicata senza identificare l'autore e solo dopo approvazione. Per richieste di rimozione o informazioni: <a href="mailto:dailysongs@clworks.it">dailysongs@clworks.it</a>.</p>
+          <label class="consent-row"><input id="publication-consent" type="checkbox" required><span>Autorizzo la pubblicazione anonima della mia valutazione e del mio commento sul sito Daily Songs, solo dopo moderazione.</span></label>
+          <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
+          <button class="button button-dark submit-review" type="submit">Invia recensione <span aria-hidden="true">→</span></button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         </form>
 
         <a class="back-link" href="../">← Torna alla pagina Daily Songs</a>
@@ -120,19 +113,71 @@
   <footer class="footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="../../assets/cl-works-logo.png" alt="CL Works"><span>Un progetto indipendente di CL Works</span></div><span>© <span id="year">2026</span> CL Works · Daily Songs</span></div></footer>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
+    const REVIEWS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwjobu0iruTpvDeqCgnV3V5rXnnPu-pRjbtkOd5AbJ_UK76MpbXNInitvffa1DVT_5qOA/exec';
+    const form = document.getElementById('review-form');
     const starButtons = [...document.querySelectorAll('.star-button')];
     const ratingHint = document.getElementById('rating-hint');
-    const labels = ['Non mi è piaciuto', 'Da migliorare', 'Carino', 'Molto bello', 'Fantastico'];
+    const statusBox = document.getElementById('form-status');
+    const labels = ['Nessuna stella', 'Pessimo', 'Scarso', 'Sufficiente', 'Molto bello', 'Fantastico'];
+    let selectedRating = null;
+
     starButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        const rating = Number(button.dataset.rating);
+        selectedRating = Number(button.dataset.rating);
         starButtons.forEach((star) => {
-          const active = Number(star.dataset.rating) <= rating;
+          const value = Number(star.dataset.rating);
+          const active = selectedRating > 0 && value > 0 && value <= selectedRating;
           star.classList.toggle('is-active', active);
-          star.setAttribute('aria-pressed', String(Number(star.dataset.rating) === rating));
+          star.setAttribute('aria-pressed', String(value === selectedRating));
         });
-        ratingHint.textContent = rating + ' stelle · ' + labels[rating - 1];
+        ratingHint.textContent = selectedRating + (selectedRating === 1 ? ' stella · ' : ' stelle · ') + labels[selectedRating];
       });
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      statusBox.textContent = '';
+      statusBox.className = 'form-status';
+      if (selectedRating === null) {
+        statusBox.textContent = 'Seleziona una valutazione da 0 a 5 stelle.';
+        statusBox.classList.add('error');
+        return;
+      }
+      if (!form.reportValidity()) return;
+
+      const submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Invio in corso…';
+      const payload = {
+        rating: selectedRating,
+        review: document.getElementById('review-text').value.trim(),
+        publicationConsent: document.getElementById('publication-consent').checked,
+        website: document.getElementById('website').value
+      };
+
+      try {
+        await fetch(REVIEWS_ENDPOINT, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        form.reset();
+        selectedRating = null;
+        starButtons.forEach((star) => {
+          star.classList.remove('is-active');
+          star.setAttribute('aria-pressed', 'false');
+        });
+        ratingHint.textContent = 'Seleziona da 0 a 5 stelle';
+        statusBox.textContent = 'Richiesta inviata. La recensione sarà controllata prima dell’eventuale pubblicazione.';
+        statusBox.classList.add('success');
+      } catch (error) {
+        statusBox.textContent = 'Non è stato possibile inviare la recensione. Riprova tra poco.';
+        statusBox.classList.add('error');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'Invia recensione <span aria-hidden="true">→</span>';
+      }
     });
   </script>
 </body>
