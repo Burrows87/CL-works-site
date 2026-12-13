@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf6ed">
+  <meta name="description" content="Raccontaci la tua esperienza con Daily Songs. Le recensioni vengono pubblicate dopo una verifica.">
+  <meta property="og:title" content="Le vostre recensioni — Daily Songs">
+  <meta property="og:description" content="Hai scoperto Daily Songs? Raccontaci cosa ne pensi.">
+  <meta property="og:type" content="website">
+  <title>Le vostre recensioni — Daily Songs</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/daily-songs-logo.svg">
+  <link rel="stylesheet" href="../styles.css?v=20261213-reviews">
+  <style>
+    .reviews-hero{padding:76px 0 52px;text-align:center;background:linear-gradient(135deg,#f3e5d1,#fbf6ed 62%,#ead7bd);border-bottom:1px solid #e4d3bd}
+    .reviews-hero .eyebrow{margin-bottom:16px}
+    .reviews-hero h1{font-size:clamp(43px,6vw,72px);line-height:1.02;letter-spacing:-.075em;margin:0;color:#34251c}
+    .reviews-hero h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:#8b5b36}
+    .reviews-hero p:not(.eyebrow){max-width:620px;margin:22px auto 0;color:#75675b;font-size:15px;line-height:1.85}
+    .reviews-main{padding:64px 0 88px;display:grid;grid-template-columns:.82fr 1.18fr;gap:46px;align-items:start}
+    .reviews-aside{padding:34px;border-radius:24px;background:linear-gradient(145deg,#79502f,#4a3021);color:#fff7eb;position:sticky;top:110px;overflow:hidden}
+    .reviews-aside:after{content:"♫";position:absolute;right:12px;bottom:-45px;font-family:Georgia,serif;font-size:180px;line-height:1;color:#ffffff0d;pointer-events:none}
+    .reviews-aside .eyebrow{color:#e7c99b;margin-bottom:15px}
+    .reviews-aside h2{font:400 clamp(29px,3vw,39px)/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.04em;margin:0 0 18px}
+    .reviews-aside p{font-size:12px;line-height:1.9;color:#f0dfca;margin:0;max-width:360px}
+    .aside-note{margin-top:28px;padding-top:20px;border-top:1px solid #ffffff2b;font-size:10px;line-height:1.7;color:#e7c99b}
+    .review-form-card{background:#fffaf2;border:1px solid #e5d5c0;border-radius:24px;padding:clamp(24px,4vw,42px);box-shadow:0 18px 50px #65452b0b}
+    .review-form-card h2{font-size:25px;letter-spacing:-.05em;margin:0 0 7px}
+    .form-intro{font-size:12px;color:#75675b;line-height:1.8;margin:0 0 27px}
+    .field{display:grid;gap:8px;margin-bottom:19px}
+    .field label,.rating-label{font-size:11px;font-weight:800;color:#594634}
+    .field input,.field textarea{width:100%;border:1px solid #ddcbb3;border-radius:12px;background:#fffdf9;padding:14px 15px;font:inherit;font-size:13px;color:#34251c;outline:none;transition:border-color .2s,box-shadow .2s}
+    .field input:focus,.field textarea:focus{border-color:#a86632;box-shadow:0 0 0 3px #a866321c}
+    .field textarea{min-height:145px;resize:vertical}
+    .field input::placeholder,.field textarea::placeholder{color:#a39483}
+    .rating-field{margin:0 0 22px}
+    .stars{display:flex;gap:8px;margin-top:8px}
+    .star-button{border:0;background:transparent;padding:2px;color:#cdbda8;font-size:34px;line-height:1;cursor:pointer;transition:transform .15s,color .15s}
+    .star-button:hover{transform:translateY(-2px)}
+    .star-button[aria-pressed="true"],.star-button.is-active{color:#b87535}
+    .rating-hint{font-size:10px;color:#8b7967;margin-top:7px;min-height:16px}
+    .moderation-note{padding:14px 16px;border:1px solid #e6d5bd;background:#f7eddf;border-radius:12px;color:#76583b;font-size:10px;line-height:1.7;margin:5px 0 20px}
+    .privacy-placeholder{font-size:10px;color:#8b7967;line-height:1.7;margin:0 0 20px}
+    .submit-review{width:100%;border:0;opacity:.62;cursor:not-allowed}
+    .coming-note{text-align:center;font-size:10px;color:#8b7967;margin:13px 0 0;line-height:1.6}
+    .back-link{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:800;color:#79502f;margin-top:25px}
+    .back-link:hover{text-decoration:underline;text-underline-offset:4px}
+    .footer{margin-top:0}
+    @media(max-width:800px){.reviews-main{grid-template-columns:1fr;gap:22px;padding-top:38px}.reviews-aside{position:relative;top:auto}.reviews-hero{padding:55px 18px 42px}}
+    @media(max-width:650px){.reviews-main{padding-bottom:60px}.reviews-aside{padding:27px}.review-form-card{border-radius:20px}.stars{gap:5px}.star-button{font-size:32px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../" aria-label="Daily Songs, pagina principale">
+      <img src="../../assets/daily-songs-logo.svg" alt="Daily Songs" class="brand-logo">
+      <span>powered by <strong>CL Works</strong></span>
+    </a>
+    <a class="top-link" href="../">Torna a Daily Songs <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="reviews-hero">
+      <p class="eyebrow">LA MUSICA È ANCORA PIÙ BELLA CONDIVISA</p>
+      <h1>Le vostre parole.<br><em>La nostra musica.</em></h1>
+      <p>Hai scoperto Daily Songs? Ci piacerebbe conoscere la tua esperienza. Ogni opinione ci aiuta a far crescere questo progetto, una canzone alla volta.</p>
+    </section>
+
+    <section class="wrap reviews-main">
+      <aside class="reviews-aside">
+        <p class="eyebrow">UNA CANZONE, UNA STORIA, UN'EMOZIONE</p>
+        <h2>Raccontaci cosa ha reso speciale il tuo Daily Songs.</h2>
+        <p>Può essere una canzone ritrovata, una nuova scoperta o il piacere di iniziare ogni giornata con un piccolo appuntamento musicale. Siamo curiosi di leggere la tua opinione.</p>
+        <div class="aside-note">Le recensioni inviate vengono lette e approvate prima di essere pubblicate sul sito.</div>
+      </aside>
+
+      <section class="review-form-card" aria-labelledby="form-title">
+        <h2 id="form-title">Scrivi la tua recensione</h2>
+        <p class="form-intro">Condividi la tua esperienza con la community di Daily Songs.</p>
+
+        <form id="review-form">
+          <div class="field">
+            <label for="review-name">Il tuo nome</label>
+            <input id="review-name" name="name" type="text" placeholder="Come ti chiami?" autocomplete="name" required>
+          </div>
+
+          <fieldset class="rating-field" style="border:0;padding:0">
+            <legend class="rating-label">La tua valutazione</legend>
+            <div class="stars" role="group" aria-label="Seleziona una valutazione da una a cinque stelle">
+              <button class="star-button" type="button" data-rating="1" aria-label="1 stella" aria-pressed="false">★</button>
+              <button class="star-button" type="button" data-rating="2" aria-label="2 stelle" aria-pressed="false">★</button>
+              <button class="star-button" type="button" data-rating="3" aria-label="3 stelle" aria-pressed="false">★</button>
+              <button class="star-button" type="button" data-rating="4" aria-label="4 stelle" aria-pressed="false">★</button>
+              <button class="star-button" type="button" data-rating="5" aria-label="5 stelle" aria-pressed="false">★</button>
+            </div>
+            <div class="rating-hint" id="rating-hint">Seleziona da 1 a 5 stelle</div>
+          </fieldset>
+
+          <div class="field">
+            <label for="review-title">Titolo della recensione</label>
+            <input id="review-title" name="title" type="text" placeholder="Riassumi la tua esperienza" maxlength="80" required>
+          </div>
+
+          <div class="field">
+            <label for="review-text">La tua recensione</label>
+            <textarea id="review-text" name="review" placeholder="Raccontaci cosa ne pensi di Daily Songs..." maxlength="1200" required></textarea>
+          </div>
+
+          <div class="moderation-note">Prima della pubblicazione, ogni recensione viene verificata. Inviandola, confermi che il testo è frutto della tua esperienza e che non contiene informazioni personali di altre persone.</div>
+          <p class="privacy-placeholder">Prima di attivare l'invio collegheremo qui l'informativa privacy e il consenso necessario al trattamento dei dati.</p>
+          <button class="button button-dark submit-review" type="button" disabled>Invio recensioni in attivazione <span aria-hidden="true">→</span></button>
+          <p class="coming-note">Il modulo è in preparazione. La raccolta delle recensioni sarà attivata a breve.</p>
+        </form>
+
+        <a class="back-link" href="../">← Torna alla pagina Daily Songs</a>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="../../assets/cl-works-logo.png" alt="CL Works"><span>Un progetto indipendente di CL Works</span></div><span>© <span id="year">2026</span> CL Works · Daily Songs</span></div></footer>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const starButtons = [...document.querySelectorAll('.star-button')];
+    const ratingHint = document.getElementById('rating-hint');
+    const labels = ['Non mi è piaciuto', 'Da migliorare', 'Carino', 'Molto bello', 'Fantastico'];
+    starButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const rating = Number(button.dataset.rating);
+        starButtons.forEach((star) => {
+          const active = Number(star.dataset.rating) <= rating;
+          star.classList.toggle('is-active', active);
+          star.setAttribute('aria-pressed', String(Number(star.dataset.rating) === rating));
+        });
+        ratingHint.textContent = rating + ' stelle · ' + labels[rating - 1];
+      });
+    });
+  </script>
+</body>
+</html>
