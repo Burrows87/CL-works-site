@@ -17,6 +17,10 @@
     .promo-photo-section{padding:clamp(42px,7vw,88px) 24px;background:#f1e7d9;text-align:center}
     .promo-photo-section .promo-photo{display:block;width:min(100%,760px);height:auto;margin:0 auto;border:1px solid #dfcdb6;border-radius:5px;box-shadow:0 24px 65px #49311d24}
     .promo-photo-section .promo-caption{margin:18px auto 0;color:#74583f;font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2.4vw,22px);font-style:italic}
+    .reviews-teaser{padding:52px 24px;background:#f8f4ed;text-align:center;border-top:1px solid #eadfce}
+    .reviews-teaser p{max-width:620px;margin:12px auto 22px;color:#74583f;line-height:1.7}
+    .reviews-teaser h2{margin:0;color:#3f3025;font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,4vw,38px);font-weight:400}
+    .reviews-teaser .button{display:inline-flex;align-items:center;gap:10px}
     @media(max-width:650px){.paper-card.paper-card-real{width:170px}.promo-photo-section{padding:38px 18px}.promo-photo-section .promo-photo{border-radius:3px}}
   </style>
 </head>
@@ -103,6 +107,15 @@
       </div>
     </section>
   </main>
+
+  <section class="reviews-teaser" aria-label="Recensioni Daily Songs">
+    <div class="wrap">
+      <p class="eyebrow">LE ESPERIENZE DI CHI CI SCEGLIE</p>
+      <h2>Ecco cosa dicono di noi.</h2>
+      <p>Leggi le recensioni di chi ha già scoperto Daily Songs e condividi anche tu la tua esperienza.</p>
+      <a class="button button-dark" href="recensioni/">Leggi le recensioni <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
 
   <footer class="footer"><div class="wrap footer-inner"><div class="footer-brand"><img src="../assets/cl-works-logo.png" alt="CL Works"><span>Un progetto indipendente di CL Works</span></div><span>© <span id="year">2026</span> CL Works · Daily Songs</span></div></footer>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
